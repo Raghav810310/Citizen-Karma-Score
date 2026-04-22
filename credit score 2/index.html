@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Citizen Karma Score - Home</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* ... (existing styles) ... */
+
+        header {
+            background-color: lightblue;
+            padding: 20px;
+            text-align: center;
+            color: black;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header h1,
+        header p {
+            color: black;
+        }
+
+        #getStartedBtn {
+            background-color: transparent;
+            border: none;
+            padding: 10px 20px;
+            color: black;
+            cursor: pointer;
+            display: block;
+            margin: 0 auto;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            border-radius: 10px; /* Add a slight border radius */
+            overflow: hidden;   /* Clip the pseudo-elements */
+        }
+
+        #getStartedBtn::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 33.33%;
+            height: 100%;
+            background-color: orange;
+            z-index: -1;
+            transition: width 0.3s ease;
+            filter: blur(5px); /* Apply blur */
+        }
+
+        #getStartedBtn::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 33.33%;
+            width: 33.33%;
+            height: 100%;
+            background-color: white;
+            z-index: -1;
+            transition: width 0.3s ease;
+            filter: blur(5px);
+        }
+
+        #getStartedBtn span {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 66.66%;
+            width: 33.33%;
+            height: 100%;
+            background-color: green;
+            z-index: -1;
+            transition: width 0.3s ease;
+            filter: blur(5px);
+        }
+
+        #getStartedBtn:hover::before,
+        #getStartedBtn:focus::before {
+            width: 0%;
+        }
+
+        #getStartedBtn:hover::after,
+        #getStartedBtn:focus::after {
+            width: 0%;
+        }
+
+        #getStartedBtn:hover span,
+        #getStartedBtn:focus span {
+            width: 0%;
+        }
+
+        /* Styles for video and modal */
+        #video-container {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            padding: 20px;
+            border: 1px solid black;
+            z-index: 1002;
+        }
+
+        #video-modal {
+            width: 80%;
+            max-width: 640px;
+        }
+
+        #stop-video {
+            display: block;
+            margin-top: 10px;
+            padding: 10px 20px;
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .clickable-video {
+            cursor: pointer;
+            max-width: 100%;
+            /* Make sure videos don't overflow */
+            height: auto;
+        }
+
+        #camera-preview {
+            width: 320px;
+            height: 240px;
+            border: 1px solid black;
+        }
+
+        #captured-image {
+            max-width: 80%;
+            max-height: 80vh;
+            border: 1px solid black;
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            z-index: 1000;
+        }
+
+        #overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 999;
+        }
+
+        #back-to-home {
+            display: none;
+            /* Initially hidden */
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 10px 20px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+            z-index: 1001;
+            /* Ensure it's above the overlay */
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <div class="logo">Citizen Karma</div>
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="login.html">Login</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="F:\credit score 2\karma social score details.pdf">About</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <header>
+        <h1 style="text-align: center;">Welcome To India's First Social Karma Credit Score</h1>
+        <p id="tagline">One Concept Change The Life</p>
+        <a href="#" class="btn" id="getStartedBtn" style="display: block; margin: 0 auto; text-align: center;">Get
+            Started<span></span></a>
+    </header>
+
+    <section id="about">
+        <h2>How It Works</h2>
+        <p>
+            Introducing the Citizen Karma Score, a revolutionary initiative to foster civic
+            engagement in India. This model rewards responsible behavior and active
+            participation in community development. Join us as we explore how this
+            innovative system can transform society.
+
+            The Citizen Karma Score holds immense potential for transforming India. A
+            phased implementation, starting with pilot programs, will enable continuous
+            improvement. Together, we can build a nation where positive actions are
+            recognized and rewarded.
+        </p>
+    </section>
+
+    <section id="videos">
+        <h2>Watch Videos</h2>
+        <video src="F:\credit score 2\video Karma.mp4" class="clickable-video" controls></video>
+    </section>
+
+    <section id="camera">
+        <h2>Camera Preview</h2>
+        <video id="camera-preview" autoplay playsinline></video>
+        <button id="capture-button">Capture Picture</button>
+        <canvas id="captured-canvas" style="display: none;"></canvas>
+        <img id="captured-image" src="" alt="Captured Image">
+        <div id="overlay"></div>
+        <button id="back-to-home">Back to Home</button>
+    </section>
+
+    <section id="contact">
+        <h2>Contact Us</h2>
+        <p>Email: support@citizenkarmascore.in</p>
+        <button id="show-contact-details">Show More Contact Details</button>
+        <div id="contact-details">
+            <ul>
+                <li>Team Coordinator -&gt; Raghav Rai : 81031 07684</li>
+                <li>Team Member -&gt;
+                    <ul>
+                        <li>Sourabh Rajput : 6260763368
+                            <div id="contact-links">
+                                <a href="https://www.instagram.com/raghav_rai03?igsh=NGpzanplZmo2NHky"
+                                    target="_blank">Instagram</a>
+                                <a href="https://www.linkedin.com/posts/raghav-rai-5bb142294_activity-7272646384468598786-3jtS?utm_source=share&utm_medium=member_android&rcm=ACoAAEc2IN8BGMG5iQoS4xBoCjIM9n2sT_4HZjw"
+                                    target="_blank">LinkedIn</a>
+                                <a href="https://wa.me/916260763368" target="_blank">WhatsApp</a>
+                            </div>
+                        </li>
+                        <li>Simran Vishwakarma : 975202046</li>
+                        <li>Sameeksha Choudhary : 8305244603</li>
+                        <li>Ursheeta Jain : 744082780</li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <div id="video-container">
+        <video id="video-modal" controls></video>
+        <button id="stop-video">Stop</button>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 Citizen Karma Score. All rights reserved.</p>
+    </footer>
+
+    <script>
+        const getStartedBtn = document.getElementById('getStartedBtn');
+        const cameraPreview = document.getElementById('camera-preview');
+        const captureButton = document.getElementById('capture-button');
+        const capturedCanvas = document.getElementById('captured-canvas');
+        const capturedImage = document.getElementById('captured-image');
+        const overlay = document.getElementById('overlay');
+        const showContactDetailsButton = document.getElementById('show-contact-details');
+        const contactDetailsDiv = document.getElementById('contact-details');
+        const backToHomeButton = document.getElementById('back-to-home'); // Get the new button
+
+        let cameraStream = null;
+        let photoTaken = false; // Add a flag to track photo capture
+
+        // Get Started - Access Camera
+        getStartedBtn.addEventListener('click', function (event) {
+            event.preventDefault(); // Prevent the default anchor behavior
+
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                navigator.mediaDevices.getUserMedia({ video: true })
+                    .then(function (stream) {
+                        cameraStream = stream;
+                        cameraPreview.srcObject = stream;
+                    })
+                    .catch(function (error) {
+                        console.error("Error accessing camera:", error);
+                        alert("Could not access camera. Please check permissions and ensure you have a camera.");
+                    });
+            } else {
+                alert("getUserMedia is not supported on your browser.");
+            }
+        });
+
+        // Capture Picture
+        captureButton.addEventListener('click', function () {
+            if (cameraStream) {
+                const context = capturedCanvas.getContext('2d');
+                capturedCanvas.width = cameraPreview.videoWidth;
+                capturedCanvas.height = cameraPreview.videoHeight;
+                context.drawImage(cameraPreview, 0, 0, capturedCanvas.width, capturedCanvas.height);
+
+                capturedImage.src = capturedCanvas.toDataURL('image/png');
+                capturedImage.style.display = 'block';
+                overlay.style.display = 'block';
+                backToHomeButton.style.display = 'block'; // Show the back button
+
+                photoTaken = true; // Set the flag to true
+            } else {
+                alert("Camera stream is not active.");
+            }
+        });
+
+        // Close Captured Image
+        overlay.addEventListener('click', function () {
+            capturedImage.style.display = 'none';
+            overlay.style.display = 'none';
+            backToHomeButton.style.display = 'none'; // Hide back button
+
+            // Re-access the camera
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                navigator.mediaDevices.getUserMedia({ video: true })
+                    .then(function (stream) {
+                        cameraStream = stream; // Save the stream
+                        cameraPreview.srcObject = stream;
+                        cameraPreview.play();
+
+                        // Display the Karma message *after* camera re-access AND photo taken
+                        if (photoTaken) {
+                            alert("Your activity is good and Your karma Score is constant");
+                            photoTaken = false; // Reset the flag
+                        }
+                    })
+                    .catch(function (error) {
+                        console.error("Error re-accessing camera:", error);
+
+                        let errorMessage = "Could not re-access camera.";
+                        if (error.name === "PermissionDeniedError") {
+                            errorMessage = "Camera access was denied. Please check your browser permissions.";
+                        } else if (error.name === "NotFoundError") {
+                            errorMessage = "No camera found.";
+                        }
+                        alert(errorMessage);
+                    });
+            } else {
+                alert("getUserMedia is not supported by your browser.");
+            }
+        });
+
+        // Back to Home Button Functionality
+        backToHomeButton.addEventListener('click', function () {
+            window.location.href = "index.html"; // Redirect to the home page
+        });
+
+        // Show contact details
+        showContactDetailsButton.addEventListener('click', function () {
+            contactDetailsDiv.style.display = 'block';
+        });
+
+        // Close contact details when clicking outside
+        window.addEventListener('click', function (event) {
+            if (event.target === contactDetailsDiv) {
+                contactDetailsDiv.style.display = 'none';
+            }
+        });
+
+        // ... (video playback JavaScript - unchanged) ...
+
+        const videos = document.querySelectorAll('.clickable-video');
+        const videoContainer = document.getElementById('video-container');
+        const videoModal = document.getElementById('video-modal');
+        const stopVideoButton = document.getElementById('stop-video');
+
+        videos.forEach(video => {
+            video.addEventListener('click', function () {
+                videoModal.src = this.src;
+                videoContainer.style.display = 'block';
+                videoModal.play();
+                this.pause(); // Pause the original video
+            });
+        });
+
+        stopVideoButton.addEventListener('click', function () {
+            videoModal.pause();
+            videoContainer.style.display = 'none';
+            videoModal.src = ""; // Clear the source
+            window.location.href = "index.html"; // Go to home page
+        });
+    </script>
+
+</body>
+
+</html>

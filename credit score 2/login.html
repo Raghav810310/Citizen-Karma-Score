@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Citizen Karma Score</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <div class="logo">Citizen Karma</div>
+  <ul>
+    <li><a href="index.html">Home</a></li>
+  </ul>
+</nav>
+
+<section class="login">
+  <h2>Login to Your Account</h2>
+  <form id="loginForm">
+    <input type="text" id="username" placeholder="Username" required>
+    <input type="password" id="password" placeholder="Password" required>
+    <button type="submit" class="btn">Login</button>
+  </form>
+  <p>Don't have an account? <a href="https://docs.google.com/forms/d/e/1FAIpQLSeEzKwpWq987Mw6WwvEnm3MjZQFXBTTsIfvDPiR_TvAjoBgmQ/viewform?usp=header">Register Now</a></p>
+
+  <div id="cameraAccess" style="display: none;">
+    <video id="camera" width="320" height="240" autoplay></video>
+    <button id="capture">Capture Photo</button>
+  </div>
+  <div id="photoDisplay" style="display: none;">
+    <h3>User Identification</h3>
+    <canvas id="photoCanvas" width="320" height="240"></canvas>
+  </div>
+</section>
+
+<footer>
+  <p>&copy; 2025 Citizen Karma Score. All rights reserved.</p>
+</footer>
+
+<script>
+  const loginForm = document.getElementById('loginForm');
+  const usernameInput = document.getElementById('username');
+  const passwordInput = document.getElementById('password');
+  const cameraAccessDiv = document.getElementById('cameraAccess');
+  const cameraVideo = document.getElementById('camera');
+  const captureButton = document.getElementById('capture');
+  const photoDisplayDiv = document.getElementById('photoDisplay');
+  const photoCanvas = document.getElementById('photoCanvas');
+  const context = photoCanvas.getContext('2d');
+
+  loginForm.addEventListener('submit', function(event) {
+    event.preventDefault(); // Prevent the default form submission
+
+    const username = usernameInput.value;
+    const password = passwordInput.value;
+
+    if (username === '0112CS23130' && password === '12345678') {
+      // Show camera access
+      cameraAccessDiv.style.display = 'block';
+
+      // Access the camera
+      navigator.mediaDevices.getUserMedia({ video: true })
+        .then(stream => {
+          cameraVideo.srcObject = stream;
+        })
+        .catch(error => {
+          console.error('Error accessing camera:', error);
+          alert('Could not access camera.');
+        });
+    } else {
+      alert('Invalid credentials.');
+    }
+  });
+
+  captureButton.addEventListener('click', function() {
+    // Draw the current frame from the video onto the canvas
+    context.drawImage(cameraVideo, 0, 0, photoCanvas.width, photoCanvas.height);
+
+    // Stop the camera stream
+    const stream = cameraVideo.srcObject;
+    const tracks = stream.getTracks();
+    tracks.forEach(track => track.stop());
+    cameraVideo.srcObject = null;
+
+    // Hide camera access and show the captured photo
+    cameraAccessDiv.style.display = 'none';
+    photoDisplayDiv.style.display = 'block';
+  });
+</script>
+
+</body>
+</html>
